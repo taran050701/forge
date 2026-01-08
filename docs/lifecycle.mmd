@@ -1,0 +1,30 @@
+%% Job/run/attempt lifecycle
+
+stateDiagram-v2
+  [*] --> queued
+  queued --> running: lease acquired + attempt running
+  queued --> canceled: cancel before start
+  running --> succeeded
+  running --> failed
+  running --> canceled
+  running --> queued: infra loss + retries remain
+  succeeded --> queued: manual retry only
+  failed --> queued: manual retry only
+  canceled --> queued: manual retry only
+
+  note right of running
+    Invariant: a run is running iff an attempt is running.
+    leased is transient and excluded from execution metrics.
+  end note
+
+---
+
+stateDiagram-v2
+  [*] --> leased
+  leased --> running: container starts
+  leased --> canceled: cancel before start
+  running --> succeeded
+  running --> failed
+  running --> canceled
+  leased --> lost: lease expired
+  running --> lost: heartbeat missed

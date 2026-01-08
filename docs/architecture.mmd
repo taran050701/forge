@@ -1,0 +1,33 @@
+%% Forge architecture overview
+flowchart LR
+  subgraph Dev[Developer]
+    CLI[CLI]
+  end
+
+  subgraph CI[Forge CI Platform]
+    ORCH[Orchestrator API + Scheduler]
+    SWEEP[Sweeper]
+    WORKERS[Worker Pool]
+  end
+
+  DB[(Postgres)]
+  OBJ[(Object Storage)]
+  GH[GitHub Webhooks + Status]
+  PROM[Prometheus]
+
+  CLI --> ORCH
+  GH --> ORCH
+  ORCH --> GH
+
+  ORCH --> DB
+  SWEEP --> DB
+  WORKERS --> DB
+
+  ORCH --> WORKERS
+  WORKERS --> OBJ
+  ORCH --> OBJ
+  SWEEP --> OBJ
+
+  ORCH --> PROM
+  WORKERS --> PROM
+  SWEEP --> PROM

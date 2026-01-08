@@ -1,0 +1,22 @@
+job:
+  repo: org/repo
+  commit_sha: abc123
+  ref: refs/heads/main
+  pr_number: 42
+  job_type: unit-tests
+
+exec:
+  image: ghcr.io/org/ci:latest
+  command:
+    - bash
+    - -lc
+    - make test
+  env:
+    CI: "true"
+  workdir: /workspace
+  timeout_seconds: 900
+  artifact_paths:
+    - coverage.xml
+
+max_attempts: 3
+idempotency_key: optional-string
